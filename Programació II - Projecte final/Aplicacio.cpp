@@ -69,3 +69,4 @@ private:
 	vector<UsuariAplicació&> usuaris;
 public:
 };
+//hhh

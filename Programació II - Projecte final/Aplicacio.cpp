@@ -125,8 +125,20 @@ public:
 class Perfil {
 private:
 	string nom;
-	string llistaPreferits;
+	vector <Contingut*>llistaPreferits;
+	vector <SessioVisualitzacio> historialSessions;
 public:
+	explicit Perfil(string n) : nom(n){}
+	string getNom() {
+		return nom;
+	}
+	vector<Contingut*> MostrarLlistatPreferits(){}
+	vector<SessioVisualitzacio> MostrarHistorialSessions() {}
+	void afegirPreferits(string contingut){}
+	void afegirPreferits() {}
+	void actualitzarSessio(){}
+	void eliminarSessio(){}
+	int duracioTotalPreferists(){}
 };
 
 class SessioVisualitzacio {
@@ -134,9 +146,15 @@ private:
 	string idSessio;
 	Contingut* cont;
 	int minutActual;
-	bool Contingutcompletat;
+	bool completada;
 public:
-
+	SessioVisualitzacio(string id, Contingut* c, int m): idSessio(id), cont(c), minutActual(m), completada(false){}
+	void ActualitzarProgres(int minut){}
+	double calcularPercentatge(){}
+	int getIdSessio(){}
+	Contingut* getContingut(){}
+	int getMinutActual(){}
+	bool isCompletada(){}
 };
 
 class Plataforma {
@@ -144,7 +162,7 @@ private:
 	string nom;
 	vector<Contingut&>cataleg;
 	vector<Director&>directors;
-	vector<UsuariAplicació&> usuaris;
+	vector<UsuariAplicacio&> usuaris;
 public:
 	Plataforma(string nom) : nom(nom) {}
 

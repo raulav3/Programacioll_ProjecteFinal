@@ -3,6 +3,22 @@
 #include <string>
 using namespace std;
 
+class Director {
+private:
+	int id;
+	string nom;
+	string nacionalitat;
+public:
+	Director(int id, string nom, string nacionalitat)
+		: id(id), nom(nom), nacionalitat(nacionalitat) {
+	}
+
+	int getId() const { return id; }
+	string getNom() const { return nom; }
+	string getNacionalitat() const { return nacionalitat; }
+
+};
+
 class Contingut {
 private:
 	int id;
@@ -24,7 +40,7 @@ public:
 	virtual int calcularDuracioTotal() const = 0;
 
 	//metode virtual obtenirdetall FALTA
-
+	virtual string obtenirDetall() const{}
 
 	int getId() const { return id; }
 	string getTitol() const { return titol; }
@@ -35,7 +51,7 @@ public:
 	Director* getDirector() const { return director; }
 };
 
-class Pel·licula: public Contingut {
+class Pellicula: public Contingut {
 private:
 	int duracioMinuts;
 	bool teEscenaPoscredits;
@@ -44,15 +60,16 @@ public:
 	 string sinopsi, int anyEstrena, int edatMinima, Director* director,
 		int duracioMinuts, bool teEscenaPostcredits)
 		: Contingut(id, titol, genere, sinopsi, anyEstrena, edatMinima, director),
-		duracioMinuts(duracioMinuts), teEscenaPostcredits(teEscenaPostcredits) {
+		duracioMinuts(duracioMinuts), teEscenaPoscredits(teEscenaPostcredits) {
 	}
 
 	//falta obtenir detall virtual
+	string obtenirDetall() const override{}
 	int  calcularDuracioTotal() const override {
 		return duracioMinuts;
 	}
 	int getDuracioMinuts() const { return duracioMinuts; }
-	bool getTeEscenaPostcredits() const { return teEscenaPostcredits; }
+	bool getTeEscenaPostcredits() const { return teEscenaPoscredits; }
 
 };
 
@@ -75,35 +92,34 @@ public:
 	}
 
 	//falta obtenir detall virtual
-
+	string obtenirDetall() const override {}
 	int getNumTemporades() const { return numTemporades; }
 	int getEpisodisPerTemporada() const { return episodisPerTemporada; }
 	int getDuracioMitjanaEpisodi() const { return duracioMitjanaEpisodi; }
 };
 
-class Director {
-private:
-	int id;
-	string nom;
-	string nacionalitat;	
-public:
-	Director(int id, string nom, string nacionalitat)
-		: id(id), nom(nom), nacionalitat(nacionalitat) {
-	}
 
-	int getId() const { return id; }
-	string getNom() const { return nom; }
-	string getNacionalitat() const { return nacionalitat; }
 
-};
-
-class UsuariAplicació {
+class UsuariAplicacio {
 private:
 	int idUsuari;
 	string email;
 	string plaSubscripcio;
 	vector<Perfil> perfils;
 public:
+	UsuariAplicacio(int idUsuari, string email, string plaSubscripcio) {
+		idUsuari = idUsuari;
+		email = email;
+		plaSubscripcio = plaSubscripcio;
+	}
+	void afegirPerfil(Perfil p){}
+	bool modificarPerfil(){}
+	bool eliminarPerfil(string nom){}
+	Perfil* cercarPerfil(string nom){}
+	int getIdUsuari() const { return idUsuari; }
+	string getEmail() const { return email; }
+	string getPlaSubscripcio() const { return plaSubscripcio; }
+	vector<Perfil> getPerfils() const { return perfils; }
 };
 
 class Perfil {
@@ -130,5 +146,19 @@ private:
 	vector<Director&>directors;
 	vector<UsuariAplicació&> usuaris;
 public:
+	Plataforma(string nom) : nom(nom) {}
+
+	void carregarCatalegInicial() {
+		//falta implementar exemples de cataleg inicial
+	}
+	vector<Contingut*> cercarContingutPerTitol(string titol) {}
+	vector<Contingut*> filtrarPerGenere(string genere){}
+	vector<Contingut*> filtrarPerTipus(string tipus){}
+	vector<Contingut*> recomanarPerPerfil(Perfil perfil) {}
+	void mostrarCataleg(){}
+	void mostrarDirectors() {}	
+	void afegirUsuari(UsuariAplicacio u){}
+	UsuariAplicacio* cercarUsuariPerId(int id){}
+	string getNom() const {return nom;}
 
 };

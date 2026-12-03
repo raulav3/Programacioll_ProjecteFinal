@@ -180,3 +180,16 @@ public:
 	string getNom() const {return nom;}
 
 };
+
+
+int main(){
+	Plataforma plataforma("FootagePlus");
+	Director director(15, "Nolan", "Inglaterra");
+	Contingut cont(233, "Interstellar", "Ciencia-ficcio", "Astronauta viatja a l'espai per salvar el mon", 2014, 12, director);
+	Pellicula film(120, true, );
+	Serie series(8, 20, 60);
+	UsuariAplicacio usuari (120, "gmail@gmail.com", "premium");
+	Perfil perfil ("Pepe");
+	SessioVisualitzacio sessio(267, 80, false);
+
+}

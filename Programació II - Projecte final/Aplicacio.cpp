@@ -39,8 +39,14 @@ public:
 
 	virtual int calcularDuracioTotal() const = 0;
 
-	//metode virtual obtenirdetall FALTA
-	virtual string obtenirDetall() const{}
+	virtual string obtenirDetall() const{
+		tring nomDir = "Desconegut";
+		if (director) {
+			nomDir = director->getNom();
+		}
+		
+		return "[CONTINGUT] Titol: " + titol + " | Genere: " + genere + " | Director: " + nomDir;
+	}
 
 	int getId() const { return id; }
 	string getTitol() const { return titol; }
@@ -63,8 +69,11 @@ public:
 		duracioMinuts(duracioMinuts), teEscenaPoscredits(teEscenaPostcredits) {
 	}
 
-	//falta obtenir detall virtual
-	string obtenirDetall() const override{}
+	string obtenirDetall() const override {
+		string postCredits = "No";
+		if (teEscenaPoscredits) {
+			postCredits = "Si";
+		}
 	int  calcularDuracioTotal() const override {
 		return duracioMinuts;
 	}
@@ -91,8 +100,13 @@ public:
 		return numTemporades * episodisPerTemporada * duracioMitjanaEpisodi;
 	}
 
-	//falta obtenir detall virtual
-	string obtenirDetall() const override {}
+	string obtenirDetall() const override {
+		cout << "[SERIE] " << endl;
+			Contingut::mostrarDetall();
+			cout << "\n    Temporades: " << numTemporades
+				<< " | Episodis/temp: " << episodisPerTemporada
+				<< " | Duracio total: " << calcularDuracioTotal() << " min\n" << endl;
+		}
 	int getNumTemporades() const { return numTemporades; }
 	int getEpisodisPerTemporada() const { return episodisPerTemporada; }
 	int getDuracioMitjanaEpisodi() const { return duracioMitjanaEpisodi; }
@@ -107,15 +121,15 @@ private:
 	string plaSubscripcio;
 	vector<Perfil> perfils;
 public:
-	UsuariAplicacio(int idUsuari, string email, string plaSubscripcio) {
-		idUsuari = idUsuari;
-		email = email;
-		plaSubscripcio = plaSubscripcio;
+	UsuariAplicacio(int id, string e, string pla) {
+		idUsuari = id;
+		email = e;
+		plaSubscripcio = pla;
 	}
-	void afegirPerfil(Perfil p){}
-	bool modificarPerfil(){}
-	bool eliminarPerfil(string nom){}
-	Perfil* cercarPerfil(string nom){}
+	void afegirPerfil(Perfil p) {}
+	bool modificarPerfil() {}
+	bool eliminarPerfil(string nom) {}
+	Perfil* cercarPerfil(string nom) {}
 	int getIdUsuari() const { return idUsuari; }
 	string getEmail() const { return email; }
 	string getPlaSubscripcio() const { return plaSubscripcio; }
@@ -128,17 +142,17 @@ private:
 	vector <Contingut*>llistaPreferits;
 	vector <SessioVisualitzacio> historialSessions;
 public:
-	explicit Perfil(string n) : nom(n){}
+	explicit Perfil(string n) : nom(n) {}
 	string getNom() {
 		return nom;
 	}
-	vector<Contingut*> MostrarLlistatPreferits(){}
+	vector<Contingut*> MostrarLlistatPreferits() {}
 	vector<SessioVisualitzacio> MostrarHistorialSessions() {}
-	void afegirPreferits(string contingut){}
+	void afegirPreferits(string contingut) {}
 	void afegirPreferits() {}
-	void actualitzarSessio(){}
-	void eliminarSessio(){}
-	int duracioTotalPreferists(){}
+	void actualitzarSessio() {}
+	void eliminarSessio() {}
+	int duracioTotalPreferists() {}
 };
 
 class SessioVisualitzacio {
@@ -148,48 +162,47 @@ private:
 	int minutActual;
 	bool completada;
 public:
-	SessioVisualitzacio(string id, Contingut* c, int m): idSessio(id), cont(c), minutActual(m), completada(false){}
-	void ActualitzarProgres(int minut){}
-	double calcularPercentatge(){}
-	int getIdSessio(){}
-	Contingut* getContingut(){}
-	int getMinutActual(){}
-	bool isCompletada(){}
+	SessioVisualitzacio(string id, Contingut* c, int m) : idSessio(id), cont(c), minutActual(m), completada(false) {}
+	void ActualitzarProgres(int minut) {}
+	double calcularPercentatge() {}
+	int getIdSessio() {}
+	Contingut* getContingut() {}
+	int getMinutActual() {}
+	bool isCompletada() {}
 };
 
 class Plataforma {
 private:
 	string nom;
-	vector<Contingut&>cataleg;
-	vector<Director&>directors;
-	vector<UsuariAplicacio&> usuaris;
+	vector<Contingut*>cataleg;
+	vector<Director*>directors;
+	vector<UsuariAplicacio*> usuaris;
 public:
 	Plataforma(string nom) : nom(nom) {}
 
 	void carregarCatalegInicial() {
 		//falta implementar exemples de cataleg inicial
 	}
-	vector<Contingut*> cercarContingutPerTitol(string titol) {}
-	vector<Contingut*> filtrarPerGenere(string genere){}
-	vector<Contingut*> filtrarPerTipus(string tipus){}
+	vector<Contingut*> cercarContingutPerTitol(string& titol) {}
+	vector<Contingut*> filtrarPerGenere(string& genere) {}
+	vector<Contingut*> filtrarPerTipus(string& tipus) {}
 	vector<Contingut*> recomanarPerPerfil(Perfil perfil) {}
-	void mostrarCataleg(){}
-	void mostrarDirectors() {}	
-	void afegirUsuari(UsuariAplicacio u){}
-	UsuariAplicacio* cercarUsuariPerId(int id){}
-	string getNom() const {return nom;}
+	void mostrarCataleg() {}
+	void mostrarDirectors() {}
+	void afegirUsuari(UsuariAplicacio u) {}
+	UsuariAplicacio* cercarUsuariPerId(int id) {}
+	string getNom() const { return nom; }
 
 };
 
 
-int main(){
+int main() {
 	Plataforma plataforma("FootagePlus");
 	Director director(15, "Nolan", "Inglaterra");
-	Contingut cont(233, "Interstellar", "Ciencia-ficcio", "Astronauta viatja a l'espai per salvar el mon", 2014, 12, director);
-	Pellicula film(120, true, );
-	Serie series(8, 20, 60);
-	UsuariAplicacio usuari (120, "gmail@gmail.com", "premium");
-	Perfil perfil ("Pepe");
-	SessioVisualitzacio sessio(267, 80, false);
-
+	Pellicula film(233, "Interstellar", "Ciencia-ficcio", "Astronauta viatja a l'espai per salvar el mon", 2014, 12, &director, 169, true);
+	Serie series(234, "Game of Thrones", "Thriller", "Lluita entre diferents regnes medievals", 2014, 16, &director, 8, 15, 70);
+	UsuariAplicacio usuari(120, "gmail@gmail.com", "premium");
+	Perfil perfil("Pepe");
+	SessioVisualitzacio sessio("267", &film, 80);
+	SessioVisualitzacio sessio("297", &series, 43);
 }

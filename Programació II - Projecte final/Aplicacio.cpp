@@ -32,19 +32,20 @@ public:
 	Contingut(int id, string titol, string genere,
 		string sinopsi, int anyEstrena, int edatMinima, Director* director)
 		: id(id), titol(titol), genere(genere), sinopsi(sinopsi),
-		anyEstrena(anyEstrena), edatMinima(edatMinima), director(director) {}
+		anyEstrena(anyEstrena), edatMinima(edatMinima), director(director) {
+	}
 
-	//metodes virtuals 
+	//metodes virtuals
 	virtual ~Contingut() = default;
 
 	virtual int calcularDuracioTotal() const = 0;
 
-	virtual string obtenirDetall() const{
-		tring nomDir = "Desconegut";
+	virtual string obtenirDetall() const {
+		string nomDir = "Desconegut";
 		if (director) {
 			nomDir = director->getNom();
 		}
-		
+
 		return "[CONTINGUT] Titol: " + titol + " | Genere: " + genere + " | Director: " + nomDir;
 	}
 
@@ -57,13 +58,14 @@ public:
 	Director* getDirector() const { return director; }
 };
 
-class Pellicula: public Contingut {
+
+class Pellicula : public Contingut {
 private:
 	int duracioMinuts;
 	bool teEscenaPoscredits;
 public:
 	Pellicula(int id, string titol, string genere,
-	 string sinopsi, int anyEstrena, int edatMinima, Director* director,
+		string sinopsi, int anyEstrena, int edatMinima, Director* director,
 		int duracioMinuts, bool teEscenaPostcredits)
 		: Contingut(id, titol, genere, sinopsi, anyEstrena, edatMinima, director),
 		duracioMinuts(duracioMinuts), teEscenaPoscredits(teEscenaPostcredits) {
@@ -74,22 +76,23 @@ public:
 		if (teEscenaPoscredits) {
 			postCredits = "Si";
 		}
-	int  calcularDuracioTotal() const override {
-		return duracioMinuts;
-	}
-	int getDuracioMinuts() const { return duracioMinuts; }
-	bool getTeEscenaPostcredits() const { return teEscenaPoscredits; }
+		int  calcularDuracioTotal() const override {
+			return duracioMinuts;
+		}
+		int getDuracioMinuts() const { return duracioMinuts; }
+		bool getTeEscenaPostcredits() const { return teEscenaPoscredits; }
 
-};
+	};
+}
 
-class Serie: public Contingut {
+class Serie : public Contingut {
 private:
 	int numTemporades;
 	int episodisPerTemporada;
 	int duracioMitjanaEpisodi;
 public:
-	Serie(int id,  string& titol,  string genere,
-		 string sinopsi, int anyEstrena, int edatMinima, Director* director,
+	Serie(int id, string& titol, string genere,
+		string sinopsi, int anyEstrena, int edatMinima, Director* director,
 		int numTemporades, int episodisPerTemporada, int duracioMitjanaEpisodi)
 		: Contingut(id, titol, genere, sinopsi, anyEstrena, edatMinima, director),
 		numTemporades(numTemporades), episodisPerTemporada(episodisPerTemporada),
@@ -102,18 +105,18 @@ public:
 
 	string obtenirDetall() const override {
 		cout << "[SERIE] " << endl;
-			Contingut::mostrarDetall();
-			cout << "\n    Temporades: " << numTemporades
-				<< " | Episodis/temp: " << episodisPerTemporada
-				<< " | Duracio total: " << calcularDuracioTotal() << " min\n" << endl;
-		}
+		Contingut::mostrarDetall();
+		cout << "\n    Temporades: " << numTemporades
+			<< " | Episodis/temp: " << episodisPerTemporada
+			<< " | Duracio total: " << calcularDuracioTotal() << " min\n" << endl;
+	}
 	int getNumTemporades() const { return numTemporades; }
 	int getEpisodisPerTemporada() const { return episodisPerTemporada; }
 	int getDuracioMitjanaEpisodi() const { return duracioMitjanaEpisodi; }
 };
 
 
-
+//Falta Eliminar perfil
 class UsuariAplicacio {
 private:
 	int idUsuari;
@@ -126,16 +129,31 @@ public:
 		email = e;
 		plaSubscripcio = pla;
 	}
-	void afegirPerfil(Perfil p) {}
-	bool modificarPerfil() {}
+	void afegirPerfil(Perfil p) {
+		perfils.push_back(p);
+	}
+	void modificarPerfil(Perfil perfil, string Nom_nou) {
+		for (int i = 0; i < (int)perfils.size(); i++) {
+			if (perfils[i].getNom() == perfil.getNom()) {
+				perfils[i] = Perfil(Nom_nou);
+			}
+		}
+	}
 	bool eliminarPerfil(string nom) {}
-	Perfil* cercarPerfil(string nom) {}
+	Perfil cercarPerfil(string nom) {
+		for (int i = 0; i < (int)perfils.size(); i++) {
+			if (perfils[i].getNom() == nom) {
+				return perfils[i];
+			}
+		}
+	}
 	int getIdUsuari() const { return idUsuari; }
 	string getEmail() const { return email; }
 	string getPlaSubscripcio() const { return plaSubscripcio; }
 	vector<Perfil> getPerfils() const { return perfils; }
 };
 
+//Falta actualitzar i eliminar sessio
 class Perfil {
 private:
 	string nom;
@@ -146,14 +164,34 @@ public:
 	string getNom() {
 		return nom;
 	}
-	vector<Contingut*> MostrarLlistatPreferits() {}
-	vector<SessioVisualitzacio> MostrarHistorialSessions() {}
-	void afegirPreferits(string contingut) {}
-	void afegirPreferits() {}
+	vector<Contingut*> MostrarLlistatPreferits() {
+		return llistaPreferits;
+	}
+
+	vector<SessioVisualitzacio> MostrarHistorialSessions() {
+		return historialSessions;
+	}
+
+	void afegirPreferits(Contingut* contingut) {
+		llistaPreferits.push_back(contingut);
+	}
+
+	void afegirPreferits() {
+
+	}
+
 	void actualitzarSessio() {}
 	void eliminarSessio() {}
-	int duracioTotalPreferists() {}
+
+	int duracioTotalPreferits() {
+		int total = 0;
+		for (int i = 0; i < llistaPreferits.size(); i++) {
+			total = total + llistaPreferits[i]->calcularDuracioTotal();
+		}
+		return total;
+	}
 };
+
 
 class SessioVisualitzacio {
 private:
@@ -163,12 +201,37 @@ private:
 	bool completada;
 public:
 	SessioVisualitzacio(string id, Contingut* c, int m) : idSessio(id), cont(c), minutActual(m), completada(false) {}
-	void ActualitzarProgres(int minut) {}
-	double calcularPercentatge() {}
-	int getIdSessio() {}
-	Contingut* getContingut() {}
-	int getMinutActual() {}
-	bool isCompletada() {}
+	void ActualitzarProgres(int minut) {
+		if (minut < cont->calcularDuracioTotal()) {
+			minutActual = minut;
+			completada = false;
+		}
+		else {
+			if (minut = cont->calcularDuracioTotal()) {
+				minutActual = minut;
+				completada = true;
+			}
+			else {
+				completada = false;
+			}
+		}
+
+	}
+	double calcularPercentatge() {
+		return (minutActual * 100) / (cont->calcularDuracioTotal());
+	}
+	string getIdSessio() {
+		return idSessio;
+	}
+	Contingut* getContingut() {
+		return cont;
+	}
+	int getMinutActual() {
+		return minutActual;
+	}
+	bool isCompletada() {
+		return completada;
+	}
 };
 
 class Plataforma {
@@ -204,5 +267,4 @@ int main() {
 	UsuariAplicacio usuari(120, "gmail@gmail.com", "premium");
 	Perfil perfil("Pepe");
 	SessioVisualitzacio sessio("267", &film, 80);
-	SessioVisualitzacio sessio("297", &series, 43);
 }

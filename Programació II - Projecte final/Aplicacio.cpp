@@ -47,6 +47,7 @@ public:
         }
 
         return "[CONTINGUT] Titol: " + titol + " | Genere: " + genere + " | Director: " + nomDir;
+        cout << endl;
     }
 
     int getId() const { return id; }
@@ -72,7 +73,6 @@ public:
     }
 
     string obtenirDetall() const override {
-        cout << "[PELLICULA] " << endl;
         string postCredits = "No";
         if (teEscenaPoscredits) {
             postCredits = "Si";
@@ -81,6 +81,7 @@ public:
         return "[PELLICULA] " + Contingut::obtenirDetall() +
             " | Duracio: " + to_string(duracioMinuts) +
             " min | Postcredits: " + postCredits;
+        cout << endl;
     }
     int calcularDuracioTotal() const override {
         return duracioMinuts;
@@ -114,6 +115,7 @@ public:
         return "[SERIE] Temporades: " + to_string(numTemporades) +
             " | Episodis/temp: " + to_string(episodisPerTemporada) +
             " | Duracio total: " + to_string(calcularDuracioTotal()) + " min";
+        cout << endl;
     }
     int getNumTemporades() const { return numTemporades; }
     int getEpisodisPerTemporada() const { return episodisPerTemporada; }
@@ -257,14 +259,25 @@ public:
     /*void carregarCatalegInicial() {
     //falta implementar exemples de cataleg inicial
     }*/
+
+    void afegirContingut(Contingut* c) {
+        cataleg.push_back(c);
+    }
+
+    void afegirDirector(Director* d) {
+        directors.push_back(d);
+    }
+
     vector<Contingut*> cercarContingutPerTitol(string& titol) {
         vector<Contingut*> resultats;
         for (int i = 0; i < cataleg.size(); i++) {
             if (cataleg[i]->getTitol() == titol) {
                 resultats.push_back(cataleg[i]);
+                return resultats;
             }
         }
-        return resultats;
+        cout << "No hi ha resultat" << endl;
+
     }
 
     vector<Contingut*> filtrarPerGenere(string& genere) {
@@ -272,14 +285,15 @@ public:
         for (int i = 0; i < cataleg.size(); i++) {
             if (cataleg[i]->getGenere() == genere) {
                 resultats.push_back(cataleg[i]);
+                return resultats;
             }
         }
-        return resultats;
+        cout << "No hi ha resultat" << endl;
     }
 
     vector<Contingut*> filtrarPerTipus(string& tipus) {
         vector<Contingut*> resultats;
-        for (int i = 0; i < (int)cataleg.size(); i++) {
+        for (int i = 0; i < cataleg.size(); i++) {
             string detall = cataleg[i]->obtenirDetall();
             if (tipus == "Pellicula" && detall[1] == 'P') {
                 resultats.push_back(cataleg[i]);
@@ -294,13 +308,13 @@ public:
 
     }*/
     void mostrarCataleg() {
-        for (int i = 0; i < (int)cataleg.size(); i++) {
+        for (int i = 0; i < cataleg.size(); i++) {
             cout << cataleg[i]->obtenirDetall() << endl;
         }
     }
     void mostrarDirectors() {
-        for (int i = 0; i < (int)directors.size(); i++) {
-            cout << directors[i]->getId() << " - " << directors[i]->getNom() << endl;
+        for (int i = 0; i < directors.size(); i++) {
+            cout << "ID: " << directors[i]->getId() << " ,Nom: " << directors[i]->getNom() << endl;
         }
     }
     void afegirUsuari(UsuariAplicacio* u) {
@@ -318,14 +332,110 @@ public:
 
 };
 
-
 int main() {
     Plataforma plataforma("FootagePlus");
     Director director(15, "Nolan", "Inglaterra");
-    Pellicula film(233, "Interstellar", "Ciencia-ficcio", "Astronauta viatja a l'espai per salvar el mon", 2014, 12, &director, 169, true);
-    Serie series(234, "Game of Thrones", "Thriller", "Lluita entre diferents regnes medievals", 2014, 16, &director, 8, 15, 70);
+    Director director2(19, " David Benioff, D. B. Weiss", "Inglaterra");
+    Pellicula film(233, "Interstellar", "Ciencia-ficcio", "Astronauta viatja a l'espai per salvar el mon", 2014, 12, &director, 169, false);
+    Serie series(234, "Game of Thrones", "Thriller", "Lluita entre diferents regnes medievals", 2014, 16, &director2, 8, 15, 70);
     UsuariAplicacio usuari(120, "gmail@gmail.com", "premium");
     Perfil perfil("Pepe");
     SessioVisualitzacio sessio("267", &film, 80);
-}
+
+    plataforma.afegirUsuari(&usuari);
+    usuari.afegirPerfil(perfil);
+    perfil.afegirPreferits(&film);
+    plataforma.afegirDirector(&director);
+    plataforma.afegirDirector(&director2);
+    plataforma.afegirContingut(&film);
+    plataforma.afegirContingut(&series);
+
+    int opcio = 1;
+    while (opcio != 0) {
+        cout << endl;
+        cout << "MENU: " << plataforma.getNom() << endl;
+        cout << "1. Veure dades del director i continguts" << endl;
+        cout << "2. Mostrar cataleg i directors" << endl;
+        cout << "3. Buscar contingut per titol" << endl;
+        cout << "4. Filtrar per genere" << endl;
+        cout << "5. Filtrar per tipus (Pellicula / Serie)" << endl;
+        cout << "6. Gestionar preferits i historial del perfil" << endl;
+        cout << "7. Gestionar sessio de visualitzacio" << endl;
+        cout << "8. Gestionar usuari i perfils" << endl;
+        cout << "0. Sortir" << endl;
+        cout << "Opcio: ";
+        cin >> opcio;
+        cout << endl;
+
+        if (opcio == 1) {
+            cout << "Director: " << director.getId() << " - " << director.getNom()
+                << " (" << director.getNacionalitat() << ")" << endl;
+
+            cout << "Pel.licula: ID: " << film.getId()
+                << " Titol: " << film.getTitol()
+                << " , Genere: " << film.getGenere()
+                << " , Sinopsi: " << film.getSinopsi()
+                << " , Any: " << film.getAnyEstrena()
+                << " , Edat minima: " << film.getEdatMinima()
+                << " , Director: " << film.getDirector()->getNom()
+                << " , Duracio: " << film.getDuracioMinuts()
+                << " , Postcredits: " << film.getTeEscenaPostcredits()
+                << " , Total: " << film.calcularDuracioTotal() << endl;
+            cout << film.obtenirDetall() << endl;
+
+            cout << "Serie: ID: " << series.getId()
+                << " , Titol: " << series.getTitol()
+                << " , Genere: " << series.getGenere()
+                << " , Sinopsi: " << series.getSinopsi()
+                << " , Any: " << series.getAnyEstrena()
+                << " , Edat minima: " << series.getEdatMinima()
+                << " , Director: " << series.getDirector()->getNom()
+                << " , Temporades: " << series.getNumTemporades()
+                << " , Episodis/temp: " << series.getEpisodisPerTemporada()
+                << " , Duracio episodi: " << series.getDuracioMitjanaEpisodi()
+                << " , Total: " << series.calcularDuracioTotal() << endl;
+            cout << series.obtenirDetall() << endl;
+        }
+
+        else if (opcio == 2) {
+            cout << "Cataleg: " << endl;
+            plataforma.mostrarCataleg();
+            cout << "Directors:" << endl;
+            plataforma.mostrarDirectors();
+        }
+
+        else if (opcio == 3) {
+            string titol;
+            cout << "Titol a buscar: ";
+            cin >> titol;
+            vector<Contingut*> recerques = plataforma.cercarContingutPerTitol(titol);
+            for (int i = 0; i < recerques.size(); i++) {
+                cout << recerques[i]->obtenirDetall() << endl;
+            }
+        }
+
+        else if (opcio == 4) {
+            string genere;
+            cout << "Genere a filtrar: ";
+            cin >> genere;
+            vector<Contingut*> recerques = plataforma.filtrarPerGenere(genere);
+            for (int i = 0; i < recerques.size(); i++) {
+                cout << recerques[i]->obtenirDetall() << endl;
+            }
+        }
+
+
+        else if (opcio == 5) {
+            string tipus;
+            cout << "Tipus (Pellicula o Serie): ";
+            cin >> tipus;
+            vector<Contingut*> recerques = plataforma.filtrarPerTipus(tipus);
+            for (int i = 0; i < recerques.size(); i++) {
+                cout << recerques[i]->obtenirDetall() << endl;
+            }
+        }
+
+    }
+};
+
 

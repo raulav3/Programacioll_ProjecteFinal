@@ -36,7 +36,6 @@ public:
     }
 
     //metodes virtuals
-    virtual ~Contingut() = default;
 
     virtual int calcularDuracioTotal() const = 0;
 
@@ -197,7 +196,6 @@ public:
 
     }*/
 
-    void actualitzarSessio() {}
     void eliminarSessio() {}
 
     int duracioTotalPreferits() {
@@ -226,7 +224,7 @@ public:
         perfils.push_back(p);
     }
     void modificarPerfil(Perfil perfil, string Nom_nou) {
-        for (int i = 0; i < (int)perfils.size(); i++) {
+        for (int i = 0; i < perfils.size(); i++) {
             if (perfils[i].getNom() == perfil.getNom()) {
                 perfils[i] = Perfil(Nom_nou);
             }
@@ -234,7 +232,7 @@ public:
     }
     /*bool eliminarPerfil(string nom) {}*/
     Perfil cercarPerfil(string nom) {
-        for (int i = 0; i < (int)perfils.size(); i++) {
+        for (int i = 0; i < perfils.size(); i++) {
             if (perfils[i].getNom() == nom) {
                 return perfils[i];
             }
@@ -344,7 +342,6 @@ int main() {
 
     plataforma.afegirUsuari(&usuari);
     usuari.afegirPerfil(perfil);
-    perfil.afegirPreferits(&film);
     plataforma.afegirDirector(&director);
     plataforma.afegirDirector(&director2);
     plataforma.afegirContingut(&film);
@@ -424,7 +421,6 @@ int main() {
             }
         }
 
-
         else if (opcio == 5) {
             string tipus;
             cout << "Tipus (Pellicula o Serie): ";
@@ -435,7 +431,73 @@ int main() {
             }
         }
 
+        else if (opcio == 6) {
+            int numero;
+            cout << "Afegir favorit: 1. Interstellar | 2. Game of Thrones | 0. Cap: ";
+            cin >> numero;
+            if (numero == 1) {
+                perfil.afegirPreferits(&film);
+            }
+            else if (numero == 2) {
+                perfil.afegirPreferits(&series);
+            }
+
+            vector<Contingut*> preferits = perfil.MostrarLlistatPreferits();
+            vector<SessioVisualitzacio> historial = perfil.MostrarHistorialSessions();
+            cout << "Perfil: " << perfil.getNom() << endl;
+            cout << "Preferits: " << preferits.size() << endl;
+            cout << "Historial: " << historial.size() << endl;
+            cout << "Duracio total preferits: " << perfil.duracioTotalPreferits() << " min" << endl;
+            for (int i = 0; i < preferits.size(); i++) {
+                cout << "- " << preferits[i]->getTitol() << endl;
+            }
+            //Falta definir bé historial
+            //Falta fer que no estugui tenir una mateixa pelicula 2 cops com a preferida
+        }
+
+        else if (opcio == 7) {
+            int minut;
+            cout << "Nou minut actual: ";
+            cin >> minut;
+            sessio.ActualitzarProgres(minut);
+            cout << "Sessio ID: " << sessio.getIdSessio() << endl;
+            cout << "Contingut: " << sessio.getContingut()->getTitol() << endl;
+            cout << "Minut: " << sessio.getMinutActual() << endl;
+            cout << "Percentatge: " << sessio.calcularPercentatge() << "%" << endl;
+            cout << "Completada: " << sessio.isCompletada() << endl;
+        }
+
+        else if (opcio == 8) {
+            string nouNom;
+            cout << "Nou nom per modificar el perfil: ";
+            cin >> nouNom;
+            usuari.modificarPerfil(perfil, nouNom);
+            Perfil pBuscat = usuari.cercarPerfil(nouNom);
+
+            int idBuscat;
+            cout << "ID usuari a buscar a la plataforma: ";
+            cin >> idBuscat;
+            UsuariAplicacio* recerca = plataforma.cercarUsuariPerId(idBuscat);
+
+            cout << "Usuari ID: " << usuari.getIdUsuari() << endl;
+            cout << "Email: " << usuari.getEmail() << endl;
+            cout << "Pla: " << usuari.getPlaSubscripcio() << endl;
+            cout << " | Num perfils: " << usuari.getPerfils().size() << endl;
+            cout << " | Perfil cercat: " << pBuscat.getNom() << endl;
+
+            if (recerca != 0) {
+                cout << "Usuari trobat a plataforma: " << recerca->getEmail() << endl;
+            }
+            else {
+                cout << "No s'ha trobat l'usuari a la plataforma." << endl;
+            }
+        }
+        else if (opcio == 0) {
+            cout << "Sortint del programa..." << endl;
+        }
+        //Falta comprovar be la clase i veure com afegir perfils i sumar-los
     }
-};
+}
+
 
 

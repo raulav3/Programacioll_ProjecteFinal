@@ -35,7 +35,6 @@ public:
         anyEstrena(anyEstrena), edatMinima(edatMinima), director(director) {
     }
 
-    //metodes virtuals
 
     virtual int calcularDuracioTotal() const = 0;
 
@@ -46,7 +45,6 @@ public:
         }
 
         return "[CONTINGUT] Titol: " + titol + " | Genere: " + genere + " | Director: " + nomDir;
-        cout << endl;
     }
 
     int getId() const { return id; }
@@ -80,7 +78,6 @@ public:
         return "[PELLICULA] " + Contingut::obtenirDetall() +
             " | Duracio: " + to_string(duracioMinuts) +
             " min | Postcredits: " + postCredits;
-        cout << endl;
     }
     int calcularDuracioTotal() const override {
         return duracioMinuts;
@@ -111,10 +108,10 @@ public:
     }
 
     string obtenirDetall() const override {
-        return "[SERIE] Temporades: " + to_string(numTemporades) +
+        return "[SERIE] " + Contingut::obtenirDetall() +
+            " | Temporades: " + to_string(numTemporades) +
             " | Episodis/temp: " + to_string(episodisPerTemporada) +
             " | Duracio total: " + to_string(calcularDuracioTotal()) + " min";
-        cout << endl;
     }
     int getNumTemporades() const { return numTemporades; }
     int getEpisodisPerTemporada() const { return episodisPerTemporada; }
@@ -123,8 +120,6 @@ public:
 
 
 
-
-//Falta Eliminar perfil
 
 
 
@@ -137,23 +132,22 @@ private:
 public:
     SessioVisualitzacio(string id, Contingut* c, int m) : idSessio(id), cont(c), minutActual(m), completada(false) {}
     void ActualitzarProgres(int minut) {
-        if (minut < cont->calcularDuracioTotal()) {
+        int duracioTotal = cont->calcularDuracioTotal();
+        if (minut < 0) {
+            minutActual = 0;
+            completada = false;
+        }
+        else if (minut < duracioTotal) {
             minutActual = minut;
             completada = false;
         }
         else {
-            if (minut = cont->calcularDuracioTotal()) {
-                minutActual = minut;
-                completada = true;
-            }
-            else {
-                completada = false;
-            }
+            minutActual = duracioTotal;
+            completada = true;
         }
-
     }
     double calcularPercentatge() {
-        return (minutActual * 100) / (cont->calcularDuracioTotal());
+        return (minutActual * 100.0) / (cont->calcularDuracioTotal());
     }
     string getIdSessio() {
         return idSessio;
@@ -169,7 +163,6 @@ public:
     }
 };
 
-//Falta actualitzar i eliminar sessio
 class Perfil {
 private:
     string nom;
@@ -189,14 +182,15 @@ public:
     }
 
     void afegirPreferits(Contingut* contingut) {
+        if (contingut == 0) return;
+        for (int i = 0; i < llistaPreferits.size(); i++) {
+            if (llistaPreferits[i] == contingut) {
+                cout << "Aquest contingut ja esta a preferits." << endl;
+                return;
+            }
+        }
         llistaPreferits.push_back(contingut);
     }
-
-    /*void afegirPreferits() {
-
-    }*/
-
-    void eliminarSessio() {}
 
     int duracioTotalPreferits() {
         int total = 0;
@@ -205,6 +199,16 @@ public:
         }
         return total;
     }
+
+    void registrarSessio(SessioVisualitzacio novaSessio) {
+        for (int i = 0; i < (int)historialSessions.size(); i++) {
+            if (historialSessions[i].getIdSessio() == novaSessio.getIdSessio()) {
+                historialSessions[i] = novaSessio;
+                return;
+            }
+        }
+        historialSessions.push_back(novaSessio);
+    }
 };
 
 
@@ -212,11 +216,13 @@ class UsuariAplicacio {
 private:
     int idUsuari;
     string email;
+    string nom;
     string plaSubscripcio;
     vector<Perfil> perfils;
 public:
-    UsuariAplicacio(int id, string e, string pla) {
+    UsuariAplicacio(int id, string n, string e, string pla) {
         idUsuari = id;
+        nom = n;
         email = e;
         plaSubscripcio = pla;
     }
@@ -230,7 +236,20 @@ public:
             }
         }
     }
-    /*bool eliminarPerfil(string nom) {}*/
+    bool eliminarPerfil(string nom) {
+        vector <Perfil> Perfils;
+        bool esborrat = false;
+        for (int i = 0; i < perfils.size(); i++) {
+            if (perfils[i].getNom() == nom) {
+                esborrat = true;
+            }
+            else {
+                Perfils.push_back(perfils[i]);
+            }
+        }
+        perfils = Perfils;
+        return esborrat;
+    }
     Perfil cercarPerfil(string nom) {
         for (int i = 0; i < perfils.size(); i++) {
             if (perfils[i].getNom() == nom) {
@@ -242,6 +261,7 @@ public:
     int getIdUsuari() const { return idUsuari; }
     string getEmail() const { return email; }
     string getPlaSubscripcio() const { return plaSubscripcio; }
+    string getNom()const { return nom; }
     vector<Perfil> getPerfils() const { return perfils; }
 };
 
@@ -271,11 +291,21 @@ public:
         for (int i = 0; i < cataleg.size(); i++) {
             if (cataleg[i]->getTitol() == titol) {
                 resultats.push_back(cataleg[i]);
-                return resultats;
             }
         }
-        cout << "No hi ha resultat" << endl;
+        if (resultats.empty()) {
+            cout << "No hi ha resultat" << endl;
+        }
+        return resultats;
+    }
 
+    void mostrarUsuaris() {
+        for (int i = 0; i < usuaris.size(); i++) {
+            cout << "Nom: " << usuaris[i]->getNom() << endl;
+            cout << "Id: " << usuaris[i]->getIdUsuari() << endl;
+            cout << "Email: " << usuaris[i]->getEmail() << endl;
+            cout << "Pla" << usuaris[i]->getPlaSubscripcio() << endl;
+        }
     }
 
     vector<Contingut*> filtrarPerGenere(string& genere) {
@@ -283,10 +313,12 @@ public:
         for (int i = 0; i < cataleg.size(); i++) {
             if (cataleg[i]->getGenere() == genere) {
                 resultats.push_back(cataleg[i]);
-                return resultats;
             }
         }
-        cout << "No hi ha resultat" << endl;
+        if (resultats.empty()) {
+            cout << "No hi ha resultat" << endl;
+        }
+        return resultats;
     }
 
     vector<Contingut*> filtrarPerTipus(string& tipus) {
@@ -302,9 +334,7 @@ public:
         }
         return resultats;
     }
-    /*vector<Contingut*> recomanarPerPerfil(Perfil perfil) {
 
-    }*/
     void mostrarCataleg() {
         for (int i = 0; i < cataleg.size(); i++) {
             cout << cataleg[i]->obtenirDetall() << endl;
@@ -334,18 +364,42 @@ int main() {
     Plataforma plataforma("FootagePlus");
     Director director(15, "Nolan", "Inglaterra");
     Director director2(19, " David Benioff, D. B. Weiss", "Inglaterra");
+    Director director3(24, "Anthony i Joe Russo", "Estats Units");
+    Director director4(28, "Denis Villeneuve", "Canada");
+    Director director5(31, "Quentin Tarantino", "Estats Units");
+    Director director6(35, "James Manos Jr.", "Estats Units");
+    Director director7(39, "Philip Barantini", "Inglaterra");
+    Director director8(42, "David Chase", "Estats Units");
     Pellicula film(233, "Interstellar", "Ciencia-ficcio", "Astronauta viatja a l'espai per salvar el mon", 2014, 12, &director, 169, false);
+    Pellicula film2(235, "Avengers: Infinity War", "Accio", "Els Venjadors intenten aturar Thanos abans que reuneixi les Gemmes de l'Infinit", 2018, 12, &director3, 149, true);
+    Pellicula film3(236, "Prisoners", "Thriller", "Un pare pren la justicia per la seva ma quan desapareix la seva filla", 2013, 16, &director4, 153, false);
+    Pellicula film4(237, "Malditos Bastardos", "Bel·lic", "Un grup de soldats americans planeja assassinar liders nazis a la Franca ocupada", 2009, 18, &director5, 153, false);
     Serie series(234, "Game of Thrones", "Thriller", "Lluita entre diferents regnes medievals", 2014, 16, &director2, 8, 15, 70);
-    UsuariAplicacio usuari(120, "gmail@gmail.com", "premium");
-    Perfil perfil("Pepe");
+    Serie series2(238, "Dexter", "Thriller", "Un analista forense de la policia duu una doble vida com a assassi en serie", 2006, 18, &director6, 8, 12, 55);
+    Serie series3(239, "Adolescencia", "Drama", "Un adolescent de 13 anys es acusat d'assassinat i sacseja la seva familia", 2025, 16, &director7, 1, 4, 55);
+    Serie series4(240, "Los Soprano", "Drama", "Un cap de la mafia de Nova Jersey lluita per equilibrar la seva familia i el negoci", 1999, 18, &director8, 6, 14, 55);
+    UsuariAplicacio usuari(120, "pepe", "gmail@gmail.com", "premium");
+    Perfil perfil("pepe");
     SessioVisualitzacio sessio("267", &film, 80);
 
     plataforma.afegirUsuari(&usuari);
     usuari.afegirPerfil(perfil);
     plataforma.afegirDirector(&director);
     plataforma.afegirDirector(&director2);
+    plataforma.afegirDirector(&director3);
+    plataforma.afegirDirector(&director4);
+    plataforma.afegirDirector(&director5);
+    plataforma.afegirDirector(&director6);
+    plataforma.afegirDirector(&director7);
+    plataforma.afegirDirector(&director8);
     plataforma.afegirContingut(&film);
+    plataforma.afegirContingut(&film2);
+    plataforma.afegirContingut(&film3);
+    plataforma.afegirContingut(&film4);
     plataforma.afegirContingut(&series);
+    plataforma.afegirContingut(&series2);
+    plataforma.afegirContingut(&series3);
+    plataforma.afegirContingut(&series4);
 
     int opcio = 1;
     while (opcio != 0) {
@@ -359,6 +413,7 @@ int main() {
         cout << "6. Gestionar preferits i historial del perfil" << endl;
         cout << "7. Gestionar sessio de visualitzacio" << endl;
         cout << "8. Gestionar usuari i perfils" << endl;
+        cout << "9. Afegir o Eliminar perfils" << endl;
         cout << "0. Sortir" << endl;
         cout << "Opcio: ";
         cin >> opcio;
@@ -404,7 +459,8 @@ int main() {
         else if (opcio == 3) {
             string titol;
             cout << "Titol a buscar: ";
-            cin >> titol;
+            cin.ignore();
+            getline(cin, titol);
             vector<Contingut*> recerques = plataforma.cercarContingutPerTitol(titol);
             for (int i = 0; i < recerques.size(); i++) {
                 cout << recerques[i]->obtenirDetall() << endl;
@@ -414,7 +470,8 @@ int main() {
         else if (opcio == 4) {
             string genere;
             cout << "Genere a filtrar: ";
-            cin >> genere;
+            cin.ignore();
+            getline(cin, genere);
             vector<Contingut*> recerques = plataforma.filtrarPerGenere(genere);
             for (int i = 0; i < recerques.size(); i++) {
                 cout << recerques[i]->obtenirDetall() << endl;
@@ -433,13 +490,39 @@ int main() {
 
         else if (opcio == 6) {
             int numero;
-            cout << "Afegir favorit: 1. Interstellar | 2. Game of Thrones | 0. Cap: ";
+            cout << "Afegir favorit: 1. Interstellar | 2. Avengers: Infinity War | 3. Prisoners | 4. Malditos Bastardos | 5. Game of Thrones | 6. Dexter | 7. Adolescencia | 8. Los Soprano | 0. Cap: ";
             cin >> numero;
             if (numero == 1) {
                 perfil.afegirPreferits(&film);
+                perfil.registrarSessio(SessioVisualitzacio(to_string(film.getId()), &film, 1));
             }
             else if (numero == 2) {
+                perfil.afegirPreferits(&film2);
+                perfil.registrarSessio(SessioVisualitzacio(to_string(film2.getId()), &film2, 1));
+            }
+            else if (numero == 3) {
+                perfil.afegirPreferits(&film3);
+                perfil.registrarSessio(SessioVisualitzacio(to_string(film3.getId()), &film3, 1));
+            }
+            else if (numero == 4) {
+                perfil.afegirPreferits(&film4);
+                perfil.registrarSessio(SessioVisualitzacio(to_string(film4.getId()), &film4, 1));
+            }
+            else if (numero == 5) {
                 perfil.afegirPreferits(&series);
+                perfil.registrarSessio(SessioVisualitzacio(to_string(series.getId()), &series, 1));
+            }
+            else if (numero == 6) {
+                perfil.afegirPreferits(&series2);
+                perfil.registrarSessio(SessioVisualitzacio(to_string(series2.getId()), &series2, 1));
+            }
+            else if (numero == 7) {
+                perfil.afegirPreferits(&series3);
+                perfil.registrarSessio(SessioVisualitzacio(to_string(series3.getId()), &series3, 1));
+            }
+            else if (numero == 8) {
+                perfil.afegirPreferits(&series4);
+                perfil.registrarSessio(SessioVisualitzacio(to_string(series4.getId()), &series4, 1));
             }
 
             vector<Contingut*> preferits = perfil.MostrarLlistatPreferits();
@@ -451,8 +534,10 @@ int main() {
             for (int i = 0; i < preferits.size(); i++) {
                 cout << "- " << preferits[i]->getTitol() << endl;
             }
-            //Falta definir bé historial
-            //Falta fer que no estugui tenir una mateixa pelicula 2 cops com a preferida
+            for (int i = 0; i < historial.size(); i++) {
+                cout << "- " << historial[i].getContingut()->getTitol()
+                    << " (" << historial[i].getMinutActual() << " min)" << endl;
+            }
         }
 
         else if (opcio == 7) {
@@ -460,6 +545,7 @@ int main() {
             cout << "Nou minut actual: ";
             cin >> minut;
             sessio.ActualitzarProgres(minut);
+            perfil.registrarSessio(sessio);
             cout << "Sessio ID: " << sessio.getIdSessio() << endl;
             cout << "Contingut: " << sessio.getContingut()->getTitol() << endl;
             cout << "Minut: " << sessio.getMinutActual() << endl;
@@ -492,12 +578,42 @@ int main() {
                 cout << "No s'ha trobat l'usuari a la plataforma." << endl;
             }
         }
+
+        else if (opcio == 9) {
+            int num;
+            cout << "Selecciona 1 per afegir un perfil o 2 per eliminar un: " << endl;
+            cin >> num;
+            if (num == 1) {
+                string nouPerfil;
+                cout << "Nom del nou perfil" << endl;
+                cin >> nouPerfil;
+                usuari.afegirPerfil(Perfil(nouPerfil));
+                cout << "Afegit amb Exit, total de perfils: " << usuari.getPerfils().size() << endl;
+            }
+            if (num == 2) {
+                cout << "Opcions disponibles de perfils: " << endl;
+                vector<Perfil> perfils = usuari.getPerfils();
+                for (int i = 0; i < perfils.size(); i++) {
+                    cout << "- " << perfils[i].getNom() << endl;
+                }
+                string nomEliminat;
+                cout << "Posa el nom del perfil a eliminar: " << endl;
+                cin >> nomEliminat;
+                if (usuari.eliminarPerfil(nomEliminat)) {
+                    cout << "Eliminat" << endl;
+                }
+                else {
+                    cout << "No es troba aquest perfil" << endl;
+                }
+            }
+            if (num != 1 && num != 2) {
+                cout << "Error" << endl;
+            }
+        }
+
         else if (opcio == 0) {
             cout << "Sortint del programa..." << endl;
         }
-        //Falta comprovar be la clase i veure com afegir perfils i sumar-los
+
     }
 }
-
-
-

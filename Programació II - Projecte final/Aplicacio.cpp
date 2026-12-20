@@ -208,7 +208,7 @@ public:
     }
 
     void registrarSessio(SessioVisualitzacio novaSessio) {
-        for (int i = 0; i < (int)historialSessions.size(); i++) {
+        for (int i = 0; i < historialSessions.size(); i++) {
             if (historialSessions[i].getIdSessio() == novaSessio.getIdSessio()) {
                 historialSessions[i] = novaSessio;
                 return;
@@ -648,7 +648,7 @@ int main() {
             else if (num == 2) {
                 cout << "Opcions disponibles de perfils: " << endl;
                 vector<Perfil> perfils = usuari.getPerfils();
-                for (int i = 0; i < (int)perfils.size(); i++) {
+                for (int i = 0; i < perfils.size(); i++) {
                     cout << "- " << perfils[i].getNom() << endl;
                 }
                 string nomEliminat;
